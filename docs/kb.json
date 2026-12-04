@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": "2026-12-03",
+ "updated": "2026-12-04",
  "entries": [
   {
    "car": "Audi A4",
@@ -5313,10 +5313,10 @@
   "Hyundai Sonata|P0300": "2026-12-02",
   "Kia Optima|P1326": "2026-12-02",
   "Kia Optima|P0300": "2026-12-02",
-  "Hyundai Santa Fe|P1326": "2026-11-03",
-  "Hyundai Santa Fe|P0093": "2026-11-03",
-  "Kia Sorento|P1326": "2026-11-03",
-  "Kia Sorento|P0093": "2026-11-04",
+  "Hyundai Santa Fe|P1326": "2026-12-04",
+  "Hyundai Santa Fe|P0093": "2026-12-04",
+  "Kia Sorento|P1326": "2026-12-04",
+  "Kia Sorento|P0093": "2026-12-04",
   "Lada Granta|P0141": "2026-11-05",
   "Lada Kalina|P0335": "2026-11-06",
   "Lada Kalina|P0141": "2026-11-06",
@@ -5382,7 +5382,7 @@
   "Chevrolet Aveo|P0011": "2026-11-28",
   "Chevrolet Aveo|P0128": "2026-11-29",
   "Chevrolet Aveo|P1682": "2026-11-29",
-  "Chevrolet Lacetti|P0480": "2026-11-02",
+  "Chevrolet Lacetti|P0480": "2026-12-04",
   "Chevrolet Lacetti|P0135": "2026-11-02",
   "Chevrolet Lacetti|P0141": "2026-11-02",
   "Daewoo Nexia|P0335": "2026-11-03",
