@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": "2026-12-04",
+ "updated": "2026-12-05",
  "entries": [
   {
    "car": "Audi A4",
@@ -811,6 +811,35 @@
     "https://www.drive2.ru/l/8949500/"
    ],
    "updated": "2026-11-03"
+  },
+  {
+   "car": "Daewoo Nexia",
+   "brand": "Daewoo",
+   "model": "Nexia",
+   "code": "P0335",
+   "summary": "У владельцев Daewoo Nexia код P0335 чаще всего был вызван неисправным датчиком положения коленвала или проблемами с катушкой зажигания; реально помогла замена катушки, а замена датчика, проводов и модуля FSO не решила проблему.",
+   "causes": [
+    "неисправный датчик положения коленвала (DPKV)",
+    "проблемы с проводкой датчика",
+    "неисправная катушка зажигания"
+   ],
+   "fixes": [
+    "замена катушки зажигания"
+   ],
+   "wasted": [
+    "замена датчика положения коленвала",
+    "замена проводов и разъёмов",
+    "замена свечей зажигания",
+    "установка нового модуля FSO"
+   ],
+   "price_from": 1300,
+   "price_to": 1300,
+   "mileage": "",
+   "sources": [
+    "https://www.drive2.ru/l/528639969028213074/",
+    "https://www.drive2.ru/l/9833684/"
+   ],
+   "updated": "2026-12-05"
   },
   {
    "car": "Ford Fiesta",
@@ -5317,7 +5346,7 @@
   "Hyundai Santa Fe|P0093": "2026-12-04",
   "Kia Sorento|P1326": "2026-12-04",
   "Kia Sorento|P0093": "2026-12-04",
-  "Lada Granta|P0141": "2026-11-05",
+  "Lada Granta|P0141": "2026-12-05",
   "Lada Kalina|P0335": "2026-11-06",
   "Lada Kalina|P0141": "2026-11-06",
   "Lada Kalina|P1570": "2026-11-06",
@@ -5383,10 +5412,9 @@
   "Chevrolet Aveo|P0128": "2026-11-29",
   "Chevrolet Aveo|P1682": "2026-11-29",
   "Chevrolet Lacetti|P0480": "2026-12-04",
-  "Chevrolet Lacetti|P0135": "2026-11-02",
-  "Chevrolet Lacetti|P0141": "2026-11-02",
-  "Daewoo Nexia|P0335": "2026-11-03",
-  "Daewoo Nexia|P0480": "2026-11-04",
+  "Chevrolet Lacetti|P0135": "2026-12-05",
+  "Chevrolet Lacetti|P0141": "2026-12-05",
+  "Daewoo Nexia|P0480": "2026-12-05",
   "Nissan Qashqai|ISSUES": "2026-11-04",
   "Nissan Qashqai|P0420": "2026-11-05",
   "Nissan Qashqai|P0300": "2026-11-06",
