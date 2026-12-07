@@ -1,38 +1,38 @@
 // Где сейчас сервер заявок. Адрес туннеля меняется — его публикует forum.ps1 в docs/forum_url.txt.
-// Порядок: ?api=… в адресе страницы (для проверки) → сохранённый вручную → файл в репозитории.
 // raw.githubusercontent.com держит старую копию файла до 5 минут, поэтому если адрес не отвечает,
 // перечитываем его через GitHub API (кэш там ~минута; лимит 60 запросов в час на посетителя — нам хватает).
 window.ObdApi = (function () {
   const RAW = "https://raw.githubusercontent.com/Sin-sluhi/obd-ai/main/docs/forum_url.txt";
   const API = "https://api.github.com/repos/Sin-sluhi/obd-ai/contents/docs/forum_url.txt?ref=main";
-  let base = null, fixed = false;
-
-  function stored() { try { return localStorage.getItem("obdai_api") || ""; } catch (e) { return ""; } }
-  const clean = s => (s || "").trim().replace(/\/+$/, "");
+  let base = null;
 
   async function resolve(force, fresh) {
     if (base && !force) return base;
-    const q = new URLSearchParams(location.search).get("api") || stored();
-    if (q) { base = clean(q); fixed = true; return base; }
     let txt = "";
     if (fresh) {
-      const r = await fetch(API + "&t=" + Date.now(), { cache: "no-store", headers: { Accept: "application/vnd.github.raw" } });
-      if (r.ok) txt = await r.text();
+      try {
+        const r = await fetch(API + "&t=" + Date.now(), { cache: "no-store", headers: { Accept: "application/vnd.github.raw" } });
+        if (r.ok) txt = await r.text();
+      } catch (e) { /* raw.githubusercontent.com остаётся запасным источником */ }
     }
     if (!txt) {
       const r = await fetch(RAW + "?t=" + Date.now(), { cache: "no-store" });
       if (!r.ok) throw new Error("locator " + r.status);
       txt = await r.text();
     }
-    const b = clean(txt);
-    if (!/^https?:\/\//.test(b)) throw new Error("locator empty");
-    base = b;
+    const url = new URL(txt.trim());
+    if (url.protocol !== "https:" || url.username || url.password || url.search || url.hash) {
+      throw new Error("invalid API locator");
+    }
+    base = url.href.replace(/\/+$/, "");
     return base;
   }
 
   async function call(path, opts = {}, attempt = 0) {
+    const headers = new Headers(opts.headers);
+    const admin = headers.has("X-Admin-Key") || headers.has("X-Admin-Session");
     const retry = async () => {
-      if (fixed || attempt >= 2) return null;
+      if (admin || attempt >= 2) return null;
       const old = base;
       await resolve(true, true);                     // свежий адрес из GitHub API
       if (base === old && attempt >= 1) return null;
@@ -40,7 +40,7 @@ window.ObdApi = (function () {
     };
     try {
       const b = await resolve();
-      const r = await fetch(b + path, Object.assign({ cache: "no-store" }, opts));
+      const r = await fetch(b + path, { ...opts, cache: "no-store", redirect: "error" });
       // туннель переехал: старый адрес отдаёт 502/503/404 «no tunnel» — перечитываем адрес
       if ([404, 502, 503, 530].includes(r.status) && !r.headers.get("content-type")?.includes("json")) {
         const again = await retry();

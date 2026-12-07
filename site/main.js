@@ -649,9 +649,6 @@
         const st = r.data.status;
         if (st === "pending") { state("wait"); timer = setTimeout(poll, 12000); }
         else if (st === "approved") {
-          const base = await ObdApi.resolve();
-          const a = $("#dlBtn");
-          a.href = base + "/api/apk/download?ticket=" + encodeURIComponent(ticket);
           $(".dl-size").textContent = [r.data.version && "версия " + r.data.version, r.data.size && mb(r.data.size)].filter(Boolean).join(" · ");
           state("ok");
         }
@@ -684,7 +681,8 @@
         const k = await ObdApi.json("/api/apk/key?ticket=" + encodeURIComponent(ticket));
         if (k.status === 410) { state("used"); return; }
         if (k.status !== 200 || !k.data.pass) throw new Error("key " + k.status);
-        const r = await fetch(k.data.file, { cache: "no-store" });
+        const release = await ObdRelease.resolve(k.data.run);
+        const r = await fetch(release.file, { cache: "no-store", redirect: "error" });
         if (!r.ok || !r.body) throw new Error("file " + r.status);
         const total = +r.headers.get("Content-Length") || 0, reader = r.body.getReader(), parts = [];
         let got = 0;
@@ -695,8 +693,8 @@
           if (total) size.textContent = Math.round(got / total * 100) + "% · " + mb(got) + " из " + mb(total);
         }
         size.textContent = "Распаковываю…";
-        const plain = await decryptOpenssl(await new Blob(parts).arrayBuffer(), k.data.pass, k.data.iter || 100000);
-        if (k.data.sha256 && hex(await crypto.subtle.digest("SHA-256", plain)) !== k.data.sha256) throw new Error("sha");
+        const plain = await decryptOpenssl(await new Blob(parts).arrayBuffer(), k.data.pass, 100000);
+        if (hex(await crypto.subtle.digest("SHA-256", plain)) !== release.sha256) throw new Error("sha");
         const url = URL.createObjectURL(new Blob([plain], { type: "application/vnd.android.package-archive" }));
         const link = document.createElement("a");
         link.href = url; link.download = "OBD-AI.apk"; document.body.appendChild(link); link.click(); link.remove();

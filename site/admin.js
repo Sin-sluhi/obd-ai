@@ -1,15 +1,10 @@
-// Панель владельца: заявки на APK. Ключ хранится только в этом браузере.
+// Панель владельца: после входа учётные данные хранятся в памяти вкладки.
 (function () {
   "use strict";
   const $ = s => document.querySelector(s);
-  const KEY = "obdai_admin";
   const LABEL = { pending: "ждёт", approved: "одобрена", used: "скачано", rejected: "отклонена" };
-  let key = "", filter = "pending", rows = null, timer = 0, seenPending = -1;
-
-  const store = {
-    get() { try { return localStorage.getItem(KEY) || ""; } catch (e) { return ""; } },
-    set(v) { try { v ? localStorage.setItem(KEY, v) : localStorage.removeItem(KEY); } catch (e) { /* только на сессию */ } }
-  };
+  let session = "", legacyKey = "", filter = "pending", rows = null, timer = 0, seenPending = -1;
+  try { localStorage.removeItem("obdai_admin"); } catch (e) { /* хранилище недоступно */ }
   const esc = s => String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const when = t => t ? new Date(t * 1000).toLocaleString("ru-RU", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "";
   const mb = n => (n / 1048576).toLocaleString("ru-RU", { maximumFractionDigits: 1 }) + " МБ";
@@ -18,17 +13,33 @@
     const el = $("#toast"); el.textContent = t; el.classList.add("on");
     clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("on"), 2200);
   }
-  const hdr = () => ({ "X-Admin-Key": key, "Content-Type": "application/json" });
+  const loggedIn = () => Boolean(session || legacyKey);
+  const hdr = () => ({
+    ...(session ? { "X-Admin-Session": session } : { "X-Admin-Key": legacyKey }),
+    "Content-Type": "application/json"
+  });
 
   function show(logged) {
     $("#login").hidden = logged; $("#panel").hidden = !logged;
   }
 
+  function clearLogin(message = "") {
+    session = legacyKey = "";
+    clearTimeout(timer);
+    rows = null;
+    seenPending = -1;
+    show(false);
+    $(".gate-err").textContent = message;
+  }
+
   async function load() {
     clearTimeout(timer);
+    if (!loggedIn()) return;
     try {
       const r = await ObdApi.json("/api/admin/apk", { headers: hdr() });
-      if (r.status === 401) { store.set(""); key = ""; show(false); $(".gate-err").textContent = "Ключ не подошёл."; return; }
+      if (!loggedIn()) return;
+      if (r.status === 401) { clearLogin("Войдите снова."); return; }
+      if (r.status !== 200 || !Array.isArray(r.data.requests)) throw new Error("admin response");
       const fresh = r.data.requests || [];
       const changed = JSON.stringify(fresh) !== JSON.stringify(rows);
       rows = fresh;
@@ -44,7 +55,7 @@
     } catch (e) {
       $("#srv").textContent = "сервер недоступен";
     }
-    timer = setTimeout(load, 10000);
+    if (loggedIn()) timer = setTimeout(load, 10000);
   }
 
   function render() {
@@ -91,13 +102,17 @@
     act(b.dataset.a, b.dataset.id);
   });
   $("#tabs").addEventListener("click", e => { const t = e.target.closest(".tab"); if (t) { filter = t.dataset.f; render(); } });
-  $("#logout").addEventListener("click", () => { store.set(""); key = ""; clearTimeout(timer); show(false); });
+  $("#logout").addEventListener("click", () => {
+    const headers = session ? hdr() : null;
+    clearLogin();
+    if (headers) ObdApi.call("/api/admin/session/logout", { method: "POST", headers }).catch(() => {});
+  });
 
   // fetch + blob: ключ уходит в заголовке, а не в адресе ссылки
   async function selfDownload(btnId, path, fileName, label) {
     const b = $(btnId); b.disabled = true; b.querySelector("span").textContent = "Качаю…";
     try {
-      const r = await ObdApi.call(path, { headers: { "X-Admin-Key": key } });
+      const r = await ObdApi.call(path, { headers: hdr() });
       if (!r.ok) throw new Error(r.status);
       const url = URL.createObjectURL(await r.blob());
       const a = document.createElement("a"); a.href = url; a.download = fileName; document.body.appendChild(a); a.click(); a.remove();
@@ -491,15 +506,44 @@
   $("#lgBad").addEventListener("change", loadLogs);
   $("#lgRefresh").addEventListener("click", loadLogs);
 
-  $("#loginForm").addEventListener("submit", e => {
+  $("#loginForm").addEventListener("submit", async e => {
     e.preventDefault();
-    key = e.target.elements.key.value.trim();
+    const input = e.target.elements.key;
+    const key = input.value.trim();
     if (!key) return;
-    store.set(key); show(true); load(); loadLogs(); loadDev(); loadAcc(); loadInv(); loadRemote(); loadScripts();
+    const button = e.target.querySelector('button[type="submit"]');
+    if (button.disabled) return;
+    button.disabled = true;
+    $(".gate-err").textContent = "";
+    try {
+      await ObdApi.resolve(true, true);
+      const headers = { "X-Admin-Key": key };
+      const login = await ObdApi.json("/api/admin/session", { method: "POST", headers });
+      if (login.status === 200 && typeof login.data.token === "string" && login.data.token) {
+        session = login.data.token;
+      } else if (login.status === 404) {
+        // Старый API: ключ остаётся в памяти вкладки до обновления сервера.
+        const check = await ObdApi.json("/api/admin/apk", { headers });
+        if (check.status === 401) { $(".gate-err").textContent = "Ключ не подошёл."; return; }
+        if (check.status !== 200 || !Array.isArray(check.data.requests)) throw new Error("admin response");
+        legacyKey = key;
+      } else if (login.status === 401) {
+        $(".gate-err").textContent = "Ключ не подошёл.";
+        return;
+      } else {
+        throw new Error("admin response");
+      }
+      input.value = "";
+      show(true);
+      refresh();
+    } catch (e) {
+      clearLogin("Не удалось связаться с сервером. Обновите страницу и попробуйте ещё раз.");
+    } finally {
+      button.disabled = false;
+    }
   });
-  document.addEventListener("visibilitychange", () => { if (!document.hidden && key) { load(); loadLogs(); loadDev(); loadAcc(); loadInv(); loadRemote(); loadScripts(); } });
-
-  key = store.get();
-  show(!!key);
-  if (key) { load(); loadLogs(); loadDev(); loadAcc(); loadInv(); loadRemote(); loadScripts(); setInterval(() => { if (!document.hidden) loadDev(); }, 30000); }
+  function refresh() { load(); loadLogs(); loadDev(); loadAcc(); loadInv(); loadRemote(); loadScripts(); }
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && loggedIn()) refresh(); });
+  setInterval(() => { if (!document.hidden && loggedIn()) loadDev(); }, 30000);
+  show(false);
 })();
