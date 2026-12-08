@@ -13,6 +13,22 @@
     const el = $("#toast"); el.textContent = t; el.classList.add("on");
     clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("on"), 2200);
   }
+  const tabSession = "obdai_admin_session";
+  function forgetSession() {
+    try { sessionStorage.removeItem(tabSession); } catch (e) { /* private browsing */ }
+  }
+  async function restoreSession() {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(tabSession));
+      if (!saved) return;
+      if (saved.until <= Date.now() || saved.base !== await ObdApi.resolve()) { forgetSession(); return; }
+      if (loggedIn()) return;
+      session = saved.token;
+      await load();
+      if (loggedIn() && rows !== null) { show(true); refresh(); }
+      else if (session === saved.token) { clearTimeout(timer); session = ""; }
+    } catch (e) { /* обычный вход доступен при недоступном хранилище */ }
+  }
   const loggedIn = () => Boolean(session || legacyKey);
   const hdr = () => ({
     ...(session ? { "X-Admin-Session": session } : { "X-Admin-Key": legacyKey }),
@@ -25,6 +41,7 @@
 
   function clearLogin(message = "") {
     session = legacyKey = "";
+    forgetSession();
     clearTimeout(timer);
     rows = null;
     seenPending = -1;
@@ -521,6 +538,12 @@
       const login = await ObdApi.json("/api/admin/session", { method: "POST", headers });
       if (login.status === 200 && typeof login.data.token === "string" && login.data.token) {
         session = login.data.token;
+        const lifetime = Math.min(3600, Number(login.data.expires_in) || 0);
+        if (lifetime > 0) {
+          try { sessionStorage.setItem(tabSession, JSON.stringify({
+            token: session, base: ObdApi.base, until: Date.now() + lifetime * 1000
+          })); } catch (e) { /* продолжаем сессию в памяти */ }
+        }
       } else if (login.status === 404) {
         // Старый API: ключ остаётся в памяти вкладки до обновления сервера.
         const check = await ObdApi.json("/api/admin/apk", { headers });
@@ -546,4 +569,5 @@
   document.addEventListener("visibilitychange", () => { if (!document.hidden && loggedIn()) refresh(); });
   setInterval(() => { if (!document.hidden && loggedIn()) loadDev(); }, 30000);
   show(false);
+  restoreSession();
 })();
