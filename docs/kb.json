@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": "2026-12-26",
+ "updated": "2026-12-27",
  "entries": [
   {
    "car": "Audi A4",
@@ -5189,6 +5189,28 @@
    "car": "Renault Logan",
    "brand": "Renault",
    "model": "Logan",
+   "code": "P0403",
+   "summary": "У владельцев Renault Logan ошибка P0403 возникала из‑за неисправного клапана рециркуляции отработанных газов с высоким сопротивлением обмотки; заменив клапан на оригинальный (с сопротивлением 31 Ω), ошибка исчезла.",
+   "causes": [
+    "неисправный клапан EGR (высокое сопротивление обмотки)"
+   ],
+   "fixes": [
+    "замена клапана EGR на оригинальный"
+   ],
+   "wasted": [],
+   "price_from": 0,
+   "price_to": 0,
+   "mileage": "",
+   "sources": [
+    "https://www.drive2.ru/b/726540242277893248/",
+    "https://www.drive2.ru/b/493087260544073907/"
+   ],
+   "updated": "2026-12-27"
+  },
+  {
+   "car": "Renault Logan",
+   "brand": "Renault",
+   "model": "Logan",
    "code": "P0420",
    "summary": "У владельцев Renault Logan с кодом P0420 основной причиной оказалась поломка катализатора – часто из‑за попадания посторонних предметов и потерянного колпачка датчика кислорода; помогло удаление загрязнённого катализатора и перепрошивка ECU, а также замена/снятие повреждённого колпачка и очистка катализатора; удалять катализатор без необходимости и менять топливо без подтверждения причины оказалось зря.",
    "causes": [
@@ -6783,14 +6805,14 @@
   "Kia Rio|P0128": "2026-12-26",
   "Kia Rio|P0504": "2026-12-26",
   "Kia Rio|P0507": "2026-12-26",
-  "Hyundai Creta|ISSUES": "2026-11-27",
-  "Hyundai Creta|P0011": "2026-11-27",
-  "Hyundai Creta|P0420": "2026-11-27",
-  "Hyundai Creta|P0128": "2026-11-27",
-  "Hyundai Creta|P0504": "2026-11-27",
-  "Hyundai Creta|P2504": "2026-11-27",
-  "Hyundai Tucson|P1326": "2026-11-27",
-  "Hyundai Tucson|P0504": "2026-11-27",
+  "Hyundai Creta|ISSUES": "2026-12-27",
+  "Hyundai Creta|P0011": "2026-12-27",
+  "Hyundai Creta|P0420": "2026-12-27",
+  "Hyundai Creta|P0128": "2026-12-27",
+  "Hyundai Creta|P0504": "2026-12-27",
+  "Hyundai Creta|P2504": "2026-12-27",
+  "Hyundai Tucson|P1326": "2026-12-27",
+  "Hyundai Tucson|P0504": "2026-12-27",
   "Hyundai Tucson|P2504": "2026-11-28",
   "Hyundai Tucson|P0300": "2026-11-28",
   "Hyundai Tucson|P0524": "2026-11-28",
@@ -6873,10 +6895,9 @@
   "Renault Logan|P0011": "2026-12-25",
   "Renault Logan|P0171": "2026-12-25",
   "Renault Logan|P0016": "2026-12-26",
-  "Renault Logan|P0087": "2026-11-25",
-  "Renault Logan|P0403": "2026-11-25",
-  "Renault Duster|ISSUES": "2026-11-25",
-  "Renault Duster|P0011": "2026-11-25",
+  "Renault Logan|P0087": "2026-12-27",
+  "Renault Duster|ISSUES": "2026-12-27",
+  "Renault Duster|P0011": "2026-12-27",
   "Renault Duster|P0335": "2026-11-25",
   "Renault Duster|P0300": "2026-11-25",
   "Renault Duster|P0087": "2026-11-25",
